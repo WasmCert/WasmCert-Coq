@@ -22,7 +22,7 @@ This test features a very deep recursive function call (1048576 nested calls).
 ```
 
 ```sh
-$ wasm_coq_interpreter bigrec.wasm -r main
+$ wasm_rocq_interpreter bigrec.wasm -r main
 i32.const 1048576
 
 ```

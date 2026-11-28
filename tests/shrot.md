@@ -24,7 +24,7 @@ This test contains a few numeric shifts/rotations.
 ```
 
 ```sh
-$ wasm_coq_interpreter shrot.wasm -r main
+$ wasm_rocq_interpreter shrot.wasm -r main
 i64.const 2
 i64.const 1
 i64.const -1
@@ -32,4 +32,3 @@ i64.const 2
 i64.const -9223372036854775808
 
 ```
-

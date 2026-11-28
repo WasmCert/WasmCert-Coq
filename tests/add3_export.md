@@ -9,7 +9,7 @@ This test features exporting an imported function.
 ```
 
 ```sh
-$ wasm_coq_interpreter add2.wasm add3_import.wasm add3_export.wasm -m add3_export -r add3_export -a "i32.const 12_3" -a "i32.const -8_3" -a "i32.const +2"
+$ wasm_rocq_interpreter add2.wasm add3_import.wasm add3_export.wasm -m add3_export -r add3_export -a "i32.const 12_3" -a "i32.const -8_3" -a "i32.const +2"
 i32.const 42
 
 ```

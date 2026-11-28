@@ -18,7 +18,7 @@ This test contains some saturated trunc operations.
 ```
 
 ```sh
-$ wasm_coq_interpreter trunc_sat.wasm -r main
+$ wasm_rocq_interpreter trunc_sat.wasm -r main
 i32.const 208
 i32.const 0
 i32.const -2147483648
@@ -26,4 +26,3 @@ i64.const 156
 i64.const -1
 
 ```
-

@@ -1,5 +1,5 @@
-# wasm_coq
-A WebAssembly (aka Wasm) formalisation in Coq(Rocq), based on the [official specification](https://webassembly.github.io/spec/core/).
+# WasmCert
+A WebAssembly (aka Wasm) formalisation in Rocq, based on the [official specification](https://webassembly.github.io/spec/core/).
 
 (C) M. Bodin, P. Gardner, J. Pichon, C. Watt, X. Rao 2019-2026 - see LICENSE.txt
 
@@ -18,8 +18,8 @@ A large part of the old Wasm 1.0 formalisation has been published at [FM'21](htt
 
 ## In Publication
 
-- [x] Core definitions of WasmCert-Coq and WasmRef-Coq.
-- [x] Soundness results for WasmRef-Coq (interpreter) with respect to WasmCert-Coq.
+- [x] Core definitions of WasmCert-Rocq and WasmRef-Rocq.
+- [x] Soundness results for WasmRef-Rocq (interpreter) with respect to WasmCert-Rocq.
 - [x] Type safety results for Wasm typing system.
 - [x] Soundness and completeness results for the type checker with respect to the typing system.
 - [x] Implementing Wasm numerics (via CompCert numerics).
@@ -29,7 +29,7 @@ A large part of the old Wasm 1.0 formalisation has been published at [FM'21](htt
 
 ## Merged
 - [x] Updates for Wasm 2.0 + subtyping systems + tail-call.
-- [x] Validate WasmRef-Coq (conformance tests).
+- [x] Validate WasmRef-Rocq (conformance tests).
 
 # Program Logic
 
@@ -47,12 +47,12 @@ As the parser forms a part of the extracted interpreter, any error in the parser
 
 ## Installation and Compilation
 
-The project can be installed using opam.
-
 Compiling the dependencies and codebase requires having at least 8 GB of RAM on your computer.
+
+WasmCert is available on nixpkgs and opam, install the lastest opam release with:
 ```bash
-opam repo add coq-released https://coq.inria.fr/opam/released
-opam install .
+opam repo add rocq-released https://rocq-prover.org/opam/released
+opam install rocq-wasm
 ```
 
 ## Testing and Conformance
@@ -88,16 +88,16 @@ Note that tail-call is not part of the standard yet and is therefore not tested.
 
 ## Using the project
 
-A file `wasm_coq_interpreter` will have been generated under `_build/install`.
+A file `wasm_rocq_interpreter` will have been generated under `_build/install`.
 It takes as argument a list of Wasm files, followed by a function name to run (with the `-r` flag).
 For instance, to interpret the function `main` defined in [tests/add.wasm](tests/add.wasm), run:
 ```bash
-dune exec -- wasm_coq_interpreter tests/add.wasm -r main
+dune exec -- wasm_rocq_interpreter tests/add.wasm -r main
 ```
 
 The project has experimental support on passing arguments to function calls in the CLI via the `-a` flag. For example:
 ```bash
-dune exec -- wasm_coq_interpreter tests/add2.wasm -r main -a "i32.const 6" -a "i32.const 36"
+dune exec -- wasm_rocq_interpreter tests/add2.wasm -r main -a "i32.const 6" -a "i32.const 36"
 ```
 would produce
 ```bash
@@ -106,7 +106,7 @@ i32.const 42
 
 Modules in text format can be run with the `--text` flag. For example:
 ```bash
-dune exec -- wasm_coq_interpreter tests/add2.wat -r main -a "i32.const 6" -a "i32.const 36" --text
+dune exec -- wasm_rocq_interpreter tests/add2.wat -r main -a "i32.const 6" -a "i32.const 36" --text
 ```
 would produce
 ```bash
@@ -116,7 +116,7 @@ i32.const 42
 
 The interpreter can also display intermediate states of the operational semantics:
 ```bash
-dune exec -- wasm_coq_interpreter tests/add.wasm -r main --vi
+dune exec -- wasm_rocq_interpreter tests/add.wasm -r main --vi
 ```
 would produce:
 ```bash

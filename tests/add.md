@@ -6,7 +6,7 @@ i32.add
 ```
 
 ```sh
-$ wasm_coq_interpreter add.wasm -r main
+$ wasm_rocq_interpreter add.wasm -r main
 i32.const 42
 
 ```

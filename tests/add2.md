@@ -10,7 +10,7 @@ This test features an addition function taking arguments from the CLI.
 ```
 
 ```sh
-$ wasm_coq_interpreter add2.wasm -r main -a "i32.const 12_3" -a "i32.const -8_1"
+$ wasm_rocq_interpreter add2.wasm -r main -a "i32.const 12_3" -a "i32.const -8_1"
 i32.const 42
 
 ```

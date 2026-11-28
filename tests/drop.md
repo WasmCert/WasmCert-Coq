@@ -6,7 +6,7 @@ drop
 ```
 
 ```sh
-$ wasm_coq_interpreter drop.wasm -r main
+$ wasm_rocq_interpreter drop.wasm -r main
 i32.const 42
 
 ```

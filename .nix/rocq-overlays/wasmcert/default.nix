@@ -1,8 +1,9 @@
 {
   lib,
-  mkCoqDerivation,
+  mkRocqDerivation,
   callPackage,
-  coq,
+  rocq-core,
+  stdlib,
   flocq,
   parseque,
   mathcomp-boot,
@@ -11,24 +12,25 @@
   version ? null,
 }:
 
-mkCoqDerivation {
+mkRocqDerivation {
   pname = "wasm";
+  opam-name = "rocq-wasm";
   repo = "WasmCert-Coq";
   owner = "WasmCert";
 
   inherit version;
   defaultVersion =
     let
-      case = coq: mc: out: {
+      case = rocq: mc: out: {
         cases = [
-          coq
+          rocq
           mc
         ];
         inherit out;
       };
     in
     lib.switch
-      [ coq.coq-version mathcomp-boot.version ]
+      [ rocq-core.rocq-version mathcomp-boot.version ]
       [
         (case (lib.versions.range "8.20" "9.2") (lib.versions.range "2.4" "2.6") "2.2.0")
       ]
@@ -41,6 +43,7 @@ mkCoqDerivation {
   useDune = true;
 
   propagatedBuildInputs = [
+    stdlib
     ExtLib
     mathcomp-boot
     parseque
@@ -49,9 +52,9 @@ mkCoqDerivation {
   ];
 
   buildInputs = [
-    coq.ocamlPackages.mdx
-    coq.ocamlPackages.linenoise
-    coq.ocamlPackages.wasm
+    rocq-core.ocamlPackages.mdx
+    rocq-core.ocamlPackages.linenoise
+    rocq-core.ocamlPackages.wasm
   ];
 
   releaseRev = v: "v${v}";
@@ -59,7 +62,7 @@ mkCoqDerivation {
   passthru.tests.HelloWorld = callPackage ./test.nix { };
 
   meta = {
-    description = "Wasm mechanisation in Coq/Rocq";
+    description = "Wasm mechanisation in Rocq";
     maintainers = with lib.maintainers; [ womeier ];
     license = lib.licenses.mit;
   };

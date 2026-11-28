@@ -23,8 +23,7 @@ This test contains some compositions of table and element-related operations.
 ```
 
 ```sh
-$ wasm_coq_interpreter tableops.wasm -r main
+$ wasm_rocq_interpreter tableops.wasm -r main
 i32.const 3
 
 ```
-

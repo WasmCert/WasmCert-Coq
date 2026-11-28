@@ -24,11 +24,6 @@
     rocqPackages.coq.override.version = "9.2";
   };
 
-#   bundles."9.3" = {
-#     rocqPackages.rocq-core.override.version = "9.3";
-#     rocqPackages.coq.override.version = "9.3";
-#   };
-
   ## Cachix caches to use in CI
   ## Below we list some standard ones
   cachix.coq = { };

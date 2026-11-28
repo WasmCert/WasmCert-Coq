@@ -52,8 +52,7 @@ This test contains a mixture of instructions testing the initialisation of table
 ```
 
 ```sh
-$ wasm_coq_interpreter table_elem_start.wasm -r main
+$ wasm_rocq_interpreter table_elem_start.wasm -r main
 i32.const 5
 
 ```
-

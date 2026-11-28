@@ -15,7 +15,7 @@ This test features the import of a function from another module (`add2`).
 ```
 
 ```sh
-$ wasm_coq_interpreter add2.wasm add3_import.wasm -m add3_import -r add3 -a "i32.const 12_3" -a "i32.const -8_0" -a "i32.const -1"
+$ wasm_rocq_interpreter add2.wasm add3_import.wasm -m add3_import -r add3 -a "i32.const 12_3" -a "i32.const -8_0" -a "i32.const -1"
 i32.const 42
 
 ```

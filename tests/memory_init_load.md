@@ -22,7 +22,7 @@ This is a regression test for memarg parsing and also a general test for data se
 ```
 
 ```sh
-$ wasm_coq_interpreter memory_init_load.wasm -r main
+$ wasm_rocq_interpreter memory_init_load.wasm -r main
 i32.const 0
 i32.const 50529027
 i32.const 67372036
