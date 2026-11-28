@@ -202,16 +202,9 @@ Definition eqextern_valueP : Equality.axiom extern_value_eqb :=
 
 HB.instance Definition extern_value_eqMixin := hasDecEq.Build extern_value eqextern_valueP.
 
-(** Induction scheme for [basic_instruction]. **)
-Definition basic_instruction_rect' :=
-  ltac:(rect'_build basic_instruction_rect).
-
-Definition basic_instruction_ind' (P : basic_instruction -> Prop) :=
-  @basic_instruction_rect' P.
-
 Definition basic_instruction_eq_dec : forall e1 e2 : basic_instruction,
   {e1 = e2} + {e1 <> e2}.
-Proof. decidable_equality_using basic_instruction_rect'. Defined.
+Proof. decidable_equality_using basic_instruction_rect. Defined.
 
 Definition basic_instruction_eqb cl1 cl2 : bool :=
   basic_instruction_eq_dec cl1 cl2.
@@ -322,24 +315,9 @@ Definition eqmodule_exportP : Equality.axiom module_export_eqb :=
 
 HB.instance Definition module_export_eqMixin := hasDecEq.Build module_export eqmodule_exportP.
 
-(** Induction scheme for [administrative_instruction]. **)
-Definition administrative_instruction_rect' :=
-  ltac:(rect'_build administrative_instruction_rect).
-
-Definition administrative_instruction_ind' (P : administrative_instruction -> Prop) :=
-  @administrative_instruction_rect' P.
-
-(** Administrative instructions frequently come in lists.
-  Here is the corresponding induction principle. **)
-Definition seq_administrative_instruction_rect' :=
-  ltac:(rect'_build_list administrative_instruction_rect).
-
-Definition seq_administrative_instruction_ind' (P : administrative_instruction -> Prop) :=
-  @seq_administrative_instruction_rect' P.
-
 Definition administrative_instruction_eq_dec : forall e1 e2 : administrative_instruction,
   {e1 = e2} + {e1 <> e2}.
-Proof. decidable_equality_using administrative_instruction_rect'. Defined.
+Proof. decidable_equality_using administrative_instruction_rect. Defined.
 
 Definition administrative_instruction_eqb cl1 cl2 : bool :=
   administrative_instruction_eq_dec cl1 cl2.

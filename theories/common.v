@@ -10,6 +10,11 @@ Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
 
+(* Support induction schemes for types nested inside lists. *)
+Module ListScheme.
+Scheme All for list.
+End ListScheme.
+
 (** * Structures **)
 Lemma Z_eqP : Equality.axiom Coqlib.zeq.
 Proof.
@@ -524,149 +529,18 @@ Proof.
 Qed.
 
 
-(** * An equivalent to [List.Forall], but in [Type] instead of [Prop]. **)
-
-Module TProp.
-
-Inductive Forall (A : Type) (P : A -> Type) : seq A -> Type :=
-  | Forall_nil : Forall P nil
-  | Forall_cons : forall e l, P e -> Forall P l -> Forall P (e :: l)
-  .
-
-Fixpoint max A l (F : Forall (fun (_ : A) => nat) l) : nat :=
-  match F with
-  | Forall_nil => 0
-  | Forall_cons _ _ n F => maxn n (max F)
-  end.
-
-Fixpoint sum A l (F : Forall (fun (_ : A) => nat) l) : nat :=
-  match F with
-  | Forall_nil => 0
-  | Forall_cons _ _ n F => n + (sum F)
-  end.
-
-Fixpoint map A P Q (f : forall a, P a -> Q a) (l : seq A) (F : Forall P l) : Forall Q l :=
-  match F with
-  | Forall_nil => Forall_nil _
-  | Forall_cons _ _ p F => Forall_cons (f _ p) (map f F)
-  end.
-
-Fixpoint to_list A B (l : list A) (F : Forall (fun _ => B) l) :=
-  match F with
-  | Forall_nil => [::]
-  | Forall_cons _ _ p F => p :: to_list F
-  end.
-
-Fixpoint from_list A (l : list A) : Forall (fun _ => A) l :=
-  match l with
-  | [::] => Forall_nil _
-  | e :: l => Forall_cons e (from_list l)
-  end.
-
-Definition Concat A P (l1 l2 : list A) (F1 : Forall P l1) (F2 : Forall P l2) : Forall P (l1 ++ l2).
-Proof.
-  induction l1 => /=.
-  - by apply: F2.
-  - inversion F1; subst. apply: Forall_cons => //. by apply: IHl1.
-Defined.
-
-Lemma Forall_forall : forall A (P : A -> Prop) l,
-  Forall P l ->
-  forall e, List.In e l -> P e.
-Proof.
-  move=> A P l. elim {l}.
-  - by [].
-  - move=> e l Pe F IH e' /=. case.
-    + move=> E. by subst.
-    + by apply: IH.
-Qed.
-
-Lemma forall_Forall : forall A (P : A -> Prop) l,
-  (forall e, List.In e l -> P e) ->
-  Forall P l.
-Proof.
-  move=> A P. elim.
-  - move=> _. by apply: Forall_nil.
-  - move=> e l IH H. apply: Forall_cons.
-    + apply: H. by left.
-    + apply: IH => e' I. apply: H. by right.
-Defined.
-
-Lemma Forall_List_Forall : forall A (P : A -> Prop) l,
-  Forall P l ->
-  List.Forall P l.
-Proof.
-  move=> > F. apply List.Forall_forall. by apply: Forall_forall F.
-Qed.
-
-Lemma List_Forall_Forall : forall A (P : A -> Prop) l,
-  List.Forall P l ->
-  Forall P l.
-Proof.
-  move=> > F. apply: forall_Forall. by apply List.Forall_forall.
-Defined.
-
-Lemma Forall_cat A (P : A -> Prop) (l1 l2 : list A) (F1 : Forall P l1) (F2 : Forall P l2)
-  : Forall P (l1 ++ l2).
-Proof.
-  induction F1 => //. by apply: Forall_cons.
-Defined.
-
-Lemma Forall_catrev A (P : A -> Prop) : forall (l1 l2 : list A),
-  Forall P l1 -> Forall P l2 -> Forall P (rev l1 ++ l2).
-Proof.
-  move=> l1 + F1. induction F1 => // l2 F2.
-  rewrite rev_cons -cats1 -catA. apply: IHF1. by apply: Forall_cons.
-Defined.
-
-Lemma Forall_rev A (P : A -> Prop) (l : list A) (F : Forall P l) : Forall P (rev l).
-Proof.
-  rewrite -(cats0 (rev l)). apply: Forall_catrev => //. by apply: Forall_nil.
-Defined.
-
-Lemma max_to_list A (l : seq A) (F : Forall _ l) :
-  max F = foldr maxn 0 (to_list F).
-Proof.
-  elim F.
-  - done.
-  - move=> a l' p f E /=. by rewrite E.
-Qed.
-
-Lemma sum_to_list A (l : seq A) (F : Forall _ l) :
-  sum F = foldr addn 0 (to_list F).
-Proof.
-  elim F.
-  - done.
-  - move=> a l' p f E /=. by rewrite E.
-Qed.
-
-Lemma to_list_size A B (l : seq A) (F : Forall (fun _ : A => B) l) :
-  size (to_list F) = size l.
-Proof.
-  elim F.
-  - done.
-  - move=> a l' b F' E /=. by rewrite E.
-Qed.
-
-Lemma Forall_forall_eq_dec : forall A l1 l2,
-  Forall (fun x : A => forall y, {x = y} + {x <> y}) l1 ->
+(** Decide list equality using Rocq's generated nested-list hypotheses. **)
+Lemma list_all_eq_dec : forall A l1 l2,
+  ListScheme.list_all (fun x : A => forall y, {x = y} + {x <> y}) l1 ->
   {l1 = l2} + {l1 <> l2}.
 Proof.
   move=> A l1 + F. elim F.
   - by elim; [ left | right ].
-  - clear. move=> e1 l1 C F IH. case; first by right.
+  - clear. move=> e1 C l1 F IH. case; first by right.
     move=> e2 l2. destruct (C e2); last by right; inversion 1.
     destruct (IH l2); last by right; inversion 1.
     left. by subst.
 Defined.
-
-End TProp.
-
-(** Try to fold an expression everywhere.
-  More robust than [fold e in *]. **)
-Ltac efold e :=
-  repeat match goal with H : _ |- _ => progress fold e in H end;
-  fold e.
 
 (** Given a goal of the form [{C a1 … an = C a1' … an'} + {C a1 … an <> C a1' … an'}],
   replaces it with the goals [{a1 = a1'} + {a1 <> a1'}], …, [{an = an'} + {an <> an'}]. **)
@@ -687,208 +561,15 @@ Ltac decide_equality_injection :=
     aux c1 c2 ltac:(fun _ => by left)
   end.
 
-(** Similar than [decidable_equality], but based on another induction principle.
-  It will make use of hypotheses based on [TProp.Forall]. **)
+(** Like [decidable_equality], using nested-list induction hypotheses. **)
 Ltac decidable_equality_using rect :=
   let x := fresh "x" in
   let y := fresh "y" in
   move=> x; induction x using rect => y; destruct y;
     first [ by right; discriminate
           | decide_equality_injection;
-            first [ by apply: TProp.Forall_forall_eq_dec
+             first [ by apply: list_all_eq_dec
                   | decidable_equality ] ].
-
-(** Given an induction principle, return the number of cases of the type. **)
-Ltac count_cases rect :=
-  let rec count_args rectf :=
-    lazymatch rectf with
-    | forall a, False => constr:(0)
-    | _ -> ?rectf' =>
-      let r := count_args rectf' in
-      constr:(r.+1)
-    end in
-  lazymatch type of rect with
-  | forall P : ?t -> Type, @?rectf P =>
-    let r := constr:(rectf (fun _ : t => False)) in
-    let r := eval simpl in r in
-    count_args r
-  end.
-
-(** Returns a boolean depending on whether [t] and [t'] are reducible to one each other. **)
-Ltac is_reducible t t' :=
-  match t with
-  | _ => let r := constr:((fun (_ : t = t') => true) (ltac:(reflexivity))) in
-         eval simpl in r
-  | _ => constr:(false)
-  end.
-
-(** Given an induction principle, return the type of a stronger induction principle.
-  The projection is there to focus the induction principle on a different type (e.g. [list t]
-  instead of [t]): possible values are [@id], [list], and [option]. **)
-Ltac rect'_type_projection proj rect :=
-  let fold_type t ta :=
-    (* Try to fold [t] in [ta]. *)
-    match tt with
-    | _ => eval fold t in ta
-    | _ => constr:(ta)
-end in
-  (* The hypothesis to be added that Coq ignores when generating recursors *)
-  let added_hyp t ta :=
-    lazymatch ta with
-    | list t => constr:(@TProp.Forall t)
-    | option t => constr:(fun P (o : ta) => forall a : t, o = Some a -> P a)
-    | _ => constr:(fun (_ : t -> Type) (_ : ta) => True)
-    end in
-  (* Add the missing premise to the recursor by adding h as a premise *)
-  let add_hyp t ta P a r :=
-    let h := added_hyp t ta in
-    let h := constr:(h P a) in
-    let h := eval simpl in h in
-    lazymatch h with
-    | True => constr:(r) (* If ta isn't one of the recognised containers, don't add anything *)
-    | _ => constr:(h -> r) (* Otherwise, add the premise wrt the container *)
-    end in
-  let set_hyp t ta P a r :=
-    (* a wrapper for finalising it with the added recursor *)
-    let r := add_hyp t ta P a r in
-    exact r in
-  
-  let rec update_hyp_aux t P body :=
-    lazymatch body with
-    | forall x : ?ta, @?rest x =>
-        let ta' := fold_type t ta in
-        let h := added_hyp t ta' in
-        let a := fresh "a" in
-        refine (forall (a : ta'), _);
-        let rest_a := eval cbv beta in (rest a) in
-  let ih := constr:(h P a) in
-  let ih := eval simpl in ih in
-    lazymatch ih with
-    | True => update_hyp_aux t P rest_a
-    | _ => refine (ih -> _); update_hyp_aux t P rest_a
-    end
-  | _ => exact body
-  end in
-  let update_hyp t hyp :=
-    lazymatch hyp with
-    | fun P => ?Q =>
-        constr:(fun P : t -> Type =>
-                  ltac:(
-                          let body := eval cbv beta in (hyp P) in
-                            update_hyp_aux t P body))
-    | _ => fail "update hyp failure"
-    end in
-
-  let conclusion t rectf :=
-    lazymatch rectf with
-    | fun P => forall a : t, P a =>
-      lazymatch proj with
-      | @id => constr:(rectf)
-      | list => constr:(fun P => forall l : list t, TProp.Forall P l)
-      | option => constr:(fun P => forall (o : option t) (a : t), o = Some a -> P a)
-      end
-    end in
-  let rec map_hyps t rectf :=
-    lazymatch rectf with
-    | fun P => @?hyp P -> @?rectf' P =>
-      let r := update_hyp t hyp in
-      let r' := map_hyps t rectf' in
-      constr:(fun P => r P -> r' P)
-    | fun P => forall a : ?t', P a =>
-      (* The type [t'] might not be syntactically [t], but should be convertible. *)
-      let rectf' := constr:(fun P => forall a : t, P a) in
-      conclusion t rectf'
-    end in
-  lazymatch type of rect with
-  | forall P : ?t -> Type, @?rectf P =>
-    let r := map_hyps t rectf in
-    let r := constr:(forall P, r P) in
-    eval simpl in r
-  end.
-
-
-(** The main instantiation. **)
-Ltac rect'_type rect := rect'_type_projection @id rect.
-
-(** Instantiation for lists. **)
-Ltac rect'_type_list rect := rect'_type_projection list rect.
-
-(** Instantiation for option types. **)
-Ltac rect'_type_option rect := rect'_type_projection option rect.
-
-(** Prove a goal whose type matches the type generated by [rect'_type] with the same parameter. **)
-Ltac rect'_build_projection proj rect :=
-  let t :=
-    lazymatch type of rect with
-    | forall P : ?t -> Type, _ => t
-    end in
-  let g := rect'_type_projection proj rect in
-  refine (_ : g);
-  let P := fresh "P" in
-  intro P;
-  repeat (
-    try fold t;
-    lazymatch goal with
-    | |- forall a : t, P a => idtac
-    | |- forall l : list t, TProp.Forall P l =>
-      let l := fresh "l" in
-      let a := fresh "a" in
-      intro l; induction l as [| a l ];
-      [ solve [ apply TProp.Forall_nil ]
-      | apply TProp.Forall_cons; [ generalize a | assumption ] ]
-    | |- forall (o : option t) (a : t), o = Some a -> P a =>
-      let o := fresh "o" in
-      let a := fresh "a" in
-      intros o a; destruct o;
-        let E := fresh "E" in
-        intro E; inversion E;
-        generalize a
-    | |- _ -> _ => intro
-    end);
-  (* Clear leftover variables from list/option induction
-     that would confuse use_hyps *)
-  repeat match goal with
-  | x : t |- _ => clear dependent x
-  | x : list t |- _ => clear dependent x
-  end;
-  let rect := fresh "rect" in
-  fix rect 1;
-  let rect_list := fresh "rect_list" in
-  refine (
-    let rect_list :=
-      fix rect_list es : TProp.Forall P es :=
-        match es with
-        | [::] => TProp.Forall_nil _
-        | e :: l => TProp.Forall_cons (rect e) (rect_list l)
-        end in _);
-  let do_it := clear rect rect_list; auto in
-  let use_hyps :=
-    try fold t;
-    intros;
-    try fold t in *;
-    repeat match goal with
-    | a : t |- _ =>
-      lazymatch goal with
-      | H : P a |- _ => fail
-      | _ => move: (rect a) => ?
-      end
-    | l : list t |- _ =>
-      lazymatch goal with
-      | H : TProp.Forall P l |- _ => fail
-      | _ => move: (rect_list l) => ?
-      end
-    | o : option t |- _ => destruct o
-    end in
-  case; try solve [ do_it | use_hyps; do_it ].
-
-(** The main instantiation. **)
-Ltac rect'_build rect := rect'_build_projection @id rect.
-
-(** Instantiation for lists. **)
-Ltac rect'_build_list rect := rect'_build_projection list rect.
-
-(** Instantiation for option types. **)
-Ltac rect'_build_option rect := rect'_build_projection option rect.
 
 (** * Miscellaneous **)
 

@@ -2,5 +2,5 @@
 
 ## Refactorings
 - Renamed the repository from `WasmCert-Coq` to `WasmCert-Rocq`.
-- Renamed the opam package to `rocq-wasm` and the interpreter executable to `wasm_rocq_interpreter`.
-- Kept Dune 3.17 compatibility and the `coq` build extension.
+- Renamed the opam package to `rocq-wasm`, and the interpreter executable to `wasm_rocq_interpreter`.
+- Raised lower bound to Rocq 9.2
