@@ -14,7 +14,7 @@
   (depends
     (dune (>= 3.21.1))
     (rocq-core (and (>= 9.2) (< 9.3~)))
-    (rocq-stdlib (>= 9.2))
+    (rocq-stdlib (>= 9.1))
     (coq-compcert (>= 3.14))
     (coq-flocq (and (>= 4.1.0) (< 5~)))
     (coq-ext-lib (>= 0.11.8))
