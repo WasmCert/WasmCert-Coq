@@ -11,9 +11,9 @@ license: "MIT"
 homepage: "https://github.com/WasmCert/WasmCert-Coq"
 bug-reports: "https://github.com/WasmCert/WasmCert-Coq/issues"
 depends: [
-  "dune" {>= "3.17"}
-  "coq" {>= "9.0" & < "9.3~"}
-  "rocq-stdlib"
+  "dune" {>= "3.21.1"}
+  "rocq-core" {>= "9.2" & < "9.3~"}
+  "rocq-stdlib" {>= "9.2"}
   "coq-compcert" {>= "3.14"}
   "coq-flocq" {>= "4.1.0" & < "5~"}
   "coq-ext-lib" {>= "0.11.8"}

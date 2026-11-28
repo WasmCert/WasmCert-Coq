@@ -25,6 +25,7 @@ From Stdlib Require Import
 .
 
 Extraction Language OCaml.
+Set Extraction Output Directory ".".
 
 (* Coq's default extraction of integers to Z.t has some problems, including using inefficient Z.quomod and missing some overrides for some reason, as there are two versions of `Pos/N/Z` in the extract -- could this be due to CompCert using its own?
   Most of the overrides are directly copied from Coq's extraction.ExtrOcamlZBigInt, simply adding a PosDef prefix to override the functions from the other version in the extraction.

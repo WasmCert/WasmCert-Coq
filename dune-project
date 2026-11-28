@@ -1,5 +1,5 @@
-(lang dune 3.17)
-(using coq 0.10)
+(lang dune 3.21)
+(using rocq 0.11)
 (using mdx 0.2)
 (name rocq-wasm)
 (version 2.2.1)
@@ -12,8 +12,9 @@
   (synopsis "Wasm formalisation in Rocq")
   (description "Wasm formalisation in Rocq, following the AFP formalisation of Conrad Watt")
   (depends
-    (coq (and (>= 9.0) (< 9.3~)))
-    rocq-stdlib
+    (dune (>= 3.21.1))
+    (rocq-core (and (>= 9.2) (< 9.3~)))
+    (rocq-stdlib (>= 9.2))
     (coq-compcert (>= 3.14))
     (coq-flocq (and (>= 4.1.0) (< 5~)))
     (coq-ext-lib (>= 0.11.8))

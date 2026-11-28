@@ -1,4 +1,4 @@
-(coq.theory
+(rocq.theory
   (name Wasm)
   (package rocq-wasm)
   (theories Stdlib compcert Flocq mathcomp ExtLib elpi elpi_elpi HB parseque)

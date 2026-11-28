@@ -9,9 +9,6 @@ From HB Require Import structures.
 
 From Flocq Require Import Core.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -161,7 +158,7 @@ Proof.
       * rewrite Zbits.P_mod_two_p_eq. destruct Coqlib.zeq as [E'|E'] => //.
         apply Zdiv.Z_mod_zero_opp_full in E. simpl in E.
         unfold modulus, Zpower.two_power_nat in *.
-        rewrite -(Zdiv.Z_mod_plus _ 1) in E; last by lias.
+        rewrite -(Zdiv.Z_mod_plus _ 1) in E; first by lias.
         rewrite Z.mul_1_l in E. rewrite Ep in E.
         by rewrite -Z.mod_opp_l_nz; lias.
     + rewrite/Z_mod_modulus. rewrite /modulus /Zpower.two_power_nat.
@@ -175,16 +172,16 @@ Proof.
                     + -1 * Zpower.two_power_nat wordsize = Z.neg i)%Z.
         rewrite_by (Z.neg i mod Zpower.two_power_nat wordsize
                     = - Z.pos i mod Zpower.two_power_nat wordsize)%Z.
-        by rewrite Zdiv.Z_mod_nz_opp_full; last by lias.
+        by rewrite Zdiv.Z_mod_nz_opp_full; first by lias.
       * rewrite Zbits.P_mod_two_p_eq.
         rewrite_by (Z.pos p = Z.pos i - Z.pos (Zpower.shift_nat wordsize 1))%Z.
         destruct Coqlib.zeq as [E'|E'].
         -- unfold Zpower.two_power_nat in *.
            rewrite Zdiv.Zplus_mod in E'.
-           rewrite Zdiv.Z_mod_zero_opp_full in E'; last by rewrite Zdiv.Z_mod_same_full.
+           rewrite Zdiv.Z_mod_zero_opp_full in E'; first by rewrite Zdiv.Z_mod_same_full.
            rewrite Z.add_0_r in E'. by rewrite Zdiv.Zmod_mod in E'.
         -- rewrite Zdiv.Zplus_mod. rewrite/Zpower.two_power_nat.
-           rewrite Zdiv.Z_mod_zero_opp_full; last by rewrite Zdiv.Z_mod_same_full.
+           rewrite Zdiv.Z_mod_zero_opp_full; first by rewrite Zdiv.Z_mod_same_full.
            rewrite Z.add_0_r. by rewrite Zdiv.Zmod_mod.
 Qed.
 
@@ -193,7 +190,7 @@ Proof.
   rewrite /modulus /Zpower.two_power_nat Zpower.shift_nat_correct Zpower.Zpower_nat_Z.
   move: WS.wordsize_not_zero => N. rewrite/wordsize.
   destruct WS.wordsize as [|ws] => //=. destruct ws as [|ws] => //=.
-  rewrite /Z.pow_pos Pos.iter_succ. apply: Znumtheory.Zdivide_mod.
+  rewrite /Z.pow_pos Pos.iter_succ. apply: Z.mod0_divide.
   rewrite_by (2 * Pos.iter (Z.mul 2) 1 (Pos.of_succ_nat ws) * 1
               = 2 * Pos.iter (Z.mul 2) 1 (Pos.of_succ_nat ws))%Z.
   by apply: Z.divide_factor_l.
@@ -367,15 +364,15 @@ Proof.
     have E: intval one = Zpower.two_p Z0.
     { compute. move: WS.wordsize_not_zero. by elim: WS.wordsize. }
     rewrite {} E Zbits.Z_one_bits_two_p /=.
+    + by lias.
     + rewrite nth_rcons nth_nseq size_nseq.
       case E: (i == wordsize - 1); move/ssrnat.eqnP: E => E.
       * rewrite {} E. rewrite_by (wordsize - (wordsize - 1) - 1 = 0).
-        by rewrite_by (wordsize - 1 < wordsize - 1 = false).
-      * rewrite_by (i < wordsize - 1 = true).
+        by rewrite_by ((wordsize - 1 < wordsize - 1) = false).
+      * rewrite_by ((i < wordsize - 1) = true).
         rewrite in_cons in_nil Bool.orb_false_r.
         rewrite_by ((Z.of_nat (wordsize - i - 1) == 0%Z) = (wordsize - i - 1 == 0)).
         apply gtn_eqF. move/leP: I E. move: WS.wordsize_not_zero. rewrite/wordsize. by lias.
-    + by lias.
 Qed.
 
 (** As the definitions [zero], [one], and [mone] are used later on,
@@ -416,6 +413,9 @@ Proof.
       + apply: Znat.inj_lt. by apply/leP.
     - exfalso. move: Epp. by case: (p). }
   rewrite {} Rm. rewrite Zbits.Z_one_bits_two_p /=.
+  - split.
+    + by apply: Znat.Nat2Z.is_nonneg.
+    + apply: Znat.inj_lt. by apply/leP.
   - have I': (p < wordsize)%coq_nat; first by apply/ltP. elim: I'.
     + move=> /=. rewrite_by (p.+1 - 1 - p = 0).
       rewrite in_cons in_nil eqxx /=. f_equal.
@@ -423,11 +423,8 @@ Proof.
       move=> i I'. by rewrite in_cons in_nil nat_Z_lt_neq.
     + move=> ws Ip E /=. rewrite E /=.
       rewrite in_cons in_nil nat_Z_gt_neq.
-      * by rewrite_by (ws.+1 - 1 - p = (ws - 1 - p).+1).
       * by lias.
-  - split.
-    + by apply: Znat.Nat2Z.is_nonneg.
-    + apply: Znat.inj_lt. by apply/leP.
+      * by rewrite_by (ws.+1 - 1 - p = (ws - 1 - p).+1).
 Qed.
 
 (** Auxiliary function for [convert_from_bits]. **)
@@ -472,7 +469,7 @@ Proof.
             * rewrite IH => //. destruct Coqlib.zlt as [L'|L'] => //=.
               exfalso. have ?: (a = ws); first by lias. subst. by rewrite I in N.
       }
-    + rewrite -filter_out_zlt; last by rewrite E. by rewrite IH.
+    + rewrite -filter_out_zlt; first by rewrite E. by rewrite IH.
 Qed.
 
 (** Converting a sequence of bits back to [T]. **)
@@ -510,6 +507,7 @@ Lemma convert_to_from_bits : forall a,
   a = convert_from_bits (convert_to_bits a).
 Proof.
   move=> a. rewrite /convert_from_bits convert_from_bits_to_Z_one_bits_power_index_to_bits.
+  - by apply: Zbits_Z_one_bits_uniq.
   - have E: [seq x <- Zbits.Z_one_bits wordsize (intval a) 0 | Coqlib.zlt x wordsize]
             = Zbits.Z_one_bits wordsize (intval a) 0.
     {
@@ -519,9 +517,8 @@ Proof.
       lias.
     }
     rewrite E -Zbits.Z_one_bits_powerserie.
-    + apply: eq_T_intval => /=. by rewrite Z_mod_modulus_intval.
     + destruct a as [a C] => /=. move: {E} C. rewrite/modulus. by lias.
-  - by apply: Zbits_Z_one_bits_uniq.
+    + apply: eq_T_intval => /=. by rewrite Z_mod_modulus_intval.
 Qed.
 
 
@@ -569,16 +566,20 @@ Local Lemma power_index_to_bits_Zbits_powerserie : forall (wordsize : nat) l1 l2
 Proof.
   elim => /=.
   - move=> l1 l2 U1 U2 _. rewrite filter_none.
-    + rewrite filter_none.
-      * by [].
-      * rewrite list_all_forall => a I.
-        repeat destruct Coqlib.zlt => //. exfalso. by lias.
     + rewrite list_all_forall => a I.
       repeat destruct Coqlib.zlt => //. exfalso. by lias.
+    + rewrite filter_none.
+      * rewrite list_all_forall => a I.
+        repeat destruct Coqlib.zlt => //. exfalso. by lias.
+      * by [].
   - move=> ws IH l1 l2 U1 U2. case => E1 E2.
     repeat rewrite filter_and. destruct in_mem eqn: E1'.
     + rewrite (Zbits_powerserie_uniq_in (z := ws)).
+      * by repeat apply filter_uniq.
+      * repeat rewrite mem_filter. by repeat destruct Coqlib.zlt => //=; lias.
       * rewrite (Zbits_powerserie_uniq_in (z := ws) (l := filter _ (filter _ l2))).
+        -- by repeat apply: filter_uniq.
+        -- repeat rewrite mem_filter. by repeat destruct Coqlib.zlt => //=; lias.
         -- f_equal. repeat rewrite -filter_and. erewrite eq_in_filter.
            ++ erewrite IH; try eassumption.
               f_equal. apply: eq_in_filter.
@@ -590,12 +591,8 @@ Proof.
               by repeat destruct Coqlib.zlt => /=;
                 (try by lias_simpl; have ?: (x = ws); [ lias | subst; eauto ]);
                 lias.
-        -- by repeat apply: filter_uniq.
-        -- repeat rewrite mem_filter. by repeat destruct Coqlib.zlt => //=; lias.
-      * by repeat apply filter_uniq.
-      * repeat rewrite mem_filter. by repeat destruct Coqlib.zlt => //=; lias.
-    + rewrite -filter_out_zlt; last by rewrite E1'.
-      rewrite -filter_out_zlt; last by rewrite -E1.
+    + rewrite -filter_out_zlt; first by rewrite E1'.
+      rewrite -filter_out_zlt; first by rewrite -E1.
       repeat rewrite -filter_and. by apply: IH.
 Qed.
 
@@ -605,8 +602,8 @@ Lemma convert_to_bits_inj : forall a b,
 Proof.
   move=> [a Ra] [b Rb] E. apply: eq_T_intval => /=.
   unfold modulus in Ra, Rb.
-  rewrite (Zbits.Z_one_bits_powerserie wordsize a); last by lias.
-  rewrite (Zbits.Z_one_bits_powerserie wordsize b); last by lias.
+  rewrite (Zbits.Z_one_bits_powerserie wordsize a); first by lias.
+  rewrite (Zbits.Z_one_bits_powerserie wordsize b); first by lias.
   unfold convert_to_bits in E. move: E => /= E.
   apply power_index_to_bits_Zbits_powerserie in E.
   {
@@ -814,7 +811,7 @@ Proof.
   repeat rewrite Z_mod_modulus_eq. rewrite Z.mul_mod_idemp_r => //.
   rewrite Z.add_mod_idemp_l => //. rewrite Z.add_mod_idemp_r => //.
   move: D E R. rewrite /signed. do 2 case: Coqlib.zlt; move=> /= I1 I2 D E R DH.
-  - rewrite Zquot.Zquot_Zdiv_pos; [| by lias | by lias ].
+  - rewrite Zquot.Zquot_Zdiv_pos; [by lias | by lias |].
     case r0: (v1 mod v2 == 0)%Z.
     + move/eqP: r0 => r0. rewrite r0. by rewrite Zdiv.Zmod_small; lias.
     + case Ir: (v1 mod v2 >=? 0)%Z.
@@ -822,7 +819,7 @@ Proof.
         by rewrite Ij1 Zdiv.Zmod_small; lias.
       * move/geb_spec0: Ir => Ir. by inversion R; try lias.
   - rewrite_by (v1 - modulus = - (modulus - v1))%Z. rewrite Z.quot_opp_l => //.
-    rewrite Zquot.Zquot_Zdiv_pos; [| by lias | by lias ].
+    rewrite Zquot.Zquot_Zdiv_pos; [by lias | by lias |].
     rewrite_by (- (modulus - v1) = v1 - modulus)%Z.
     case r0: ((v1 - modulus) mod v2 == 0)%Z.
     + move/eqP: r0 => r0. move: E. rewrite r0 => E.
@@ -833,15 +830,15 @@ Proof.
       by rewrite Zdiv.Zmod_small; lias.
     + move/eqP: r0 => r0. case R => {} R; last by lias.
       have E1: ((v1 - modulus) mod v2 >=? 0)%Z; first by apply/geb_spec0; lias. rewrite E1.
-      have E2: ((v1 - modulus) >=? 0 = false)%Z; first by apply/geb_spec0; lias. rewrite E2.
+      have E2: (((v1 - modulus) >=? 0) = false)%Z; first by apply/geb_spec0; lias. rewrite E2.
       rewrite_by (modulus - v1 = - (v1 - modulus))%Z. rewrite Z.div_opp_l_nz => //.
       rewrite_by ((v2 * - (- ((v1 - modulus) / v2) - 1) + ((v1 - modulus) mod v2 - v2))
                   = (v2 * ((v1 - modulus) / v2) + (v1 - modulus) mod v2))%Z.
       rewrite -E. rewrite Zdiv.Zminus_mod. rewrite Zdiv.Z_mod_same_full.
       rewrite_by (v1 mod modulus - 0 = v1 mod modulus)%Z. rewrite Zdiv.Zmod_mod.
       by rewrite Zdiv.Zmod_small; lias.
-  - rewrite_by (v2 - modulus = - (modulus - v2))%Z. rewrite Z.quot_opp_r => //; last by lias.
-    rewrite Zquot.Zquot_Zdiv_pos; [| by lias | by lias ].
+  - rewrite_by (v2 - modulus = - (modulus - v2))%Z. rewrite Z.quot_opp_r => //; first by lias.
+    rewrite Zquot.Zquot_Zdiv_pos; [by lias | by lias |].
     rewrite_by (- (modulus - v2) = v2 - modulus)%Z.
     case r0: (v1 mod (v2 - modulus) == 0)%Z.
     + move/eqP: r0 => r0. move: E. rewrite r0 => E.
@@ -853,7 +850,7 @@ Proof.
       rewrite_by (v1 mod modulus + 0 = v1 mod modulus)%Z. rewrite Zdiv.Zmod_mod.
       by rewrite Zdiv.Zmod_small; lias.
     + move/eqP: r0 => r0. case R => {} R; first by lias.
-      have E1: (v1 mod (v2 - modulus) >=? 0 = false)%Z; first by apply/geb_spec0; lias. rewrite E1.
+      have E1: ((v1 mod (v2 - modulus) >=? 0) = false)%Z; first by apply/geb_spec0; lias. rewrite E1.
       have E2: (v1 >=? 0)%Z; first by apply/geb_spec0; lias. rewrite E2.
       rewrite_by (modulus - v2 = - (v2 - modulus))%Z. rewrite Z.div_opp_r_nz => //.
       rewrite_by (v2 * - (- (v1 / (v2 - modulus)) - 1) + (v1 mod (v2 - modulus) - (v2 - modulus))
@@ -863,8 +860,8 @@ Proof.
       rewrite_by (v1 mod modulus + 0 = v1 mod modulus)%Z. rewrite Zdiv.Zmod_mod.
       by rewrite Zdiv.Zmod_small; lias.
   - rewrite_by (v1 - modulus = - (modulus - v1))%Z. rewrite Z.quot_opp_l => //.
-    rewrite_by (v2 - modulus = - (modulus - v2))%Z. rewrite Z.quot_opp_r => //; last by lias.
-    rewrite Zquot.Zquot_Zdiv_pos; [| by lias | by lias ].
+    rewrite_by (v2 - modulus = - (modulus - v2))%Z. rewrite Z.quot_opp_r => //; first by lias.
+    rewrite Zquot.Zquot_Zdiv_pos; [by lias | by lias |].
     rewrite_by (- (modulus - v1) = v1 - modulus)%Z. rewrite_by (- (modulus - v2) = v2 - modulus)%Z.
     case r0: ((v1 - modulus) mod (v2 - modulus) == 0)%Z.
     + move/eqP: r0 => r0. move: E. rewrite r0 => E.
@@ -883,9 +880,9 @@ Proof.
     + move/eqP: r0 => r0. case R => {} R; first by lias.
       have r0': ((modulus - v1) mod (v2 - modulus) <> 0)%Z.
       { rewrite_by (modulus - v1 = - (v1 - modulus))%Z. rewrite Z.mod_opp_l_nz => //. by lias. }
-      have E1: ((v1 - modulus) mod (v2 - modulus) >=? 0 = false)%Z; first by apply/geb_spec0; lias.
+      have E1: (((v1 - modulus) mod (v2 - modulus) >=? 0) = false)%Z; first by apply/geb_spec0; lias.
       rewrite E1.
-      have E2: ((v1 - modulus) >=? 0 = false)%Z; first by apply/geb_spec0; lias. rewrite E2.
+      have E2: (((v1 - modulus) >=? 0) = false)%Z; first by apply/geb_spec0; lias. rewrite E2.
       rewrite_by (modulus - v2 = - (v2 - modulus))%Z. rewrite Z.div_opp_r_nz => //.
       rewrite_by (modulus - v1 = - (v1 - modulus))%Z. rewrite Z.div_opp_l_nz => //.
       rewrite_by (v2 * - - (- (- ((v1 - modulus) / (v2 - modulus)) - 1) - 1)
@@ -997,7 +994,7 @@ Lemma int_of_Z_nat_of_uint : forall i,
   int_of_Z Tmixin (nat_of_uint Tmixin i : Z) = i.
 Proof.
   move=> [i ?]. apply: eq_T_intval => /=.
-  rewrite Coqlib.Z_to_nat_max. rewrite Z.max_l; last by lias.
+  rewrite Coqlib.Z_to_nat_max. rewrite Z.max_l; first by lias.
   by rewrite Z_mod_modulus_id.
 Qed.
 
@@ -1311,7 +1308,7 @@ Proof.
   }
   rewrite {} R.
   move: I. rewrite Digits.Zpos_digits2_pos.
-  rewrite (Digits.Zdigits_unique _ _ (Z.succ (Z.log2 (Z.pos pl)))); first by lias.
+  rewrite (Digits.Zdigits_unique _ _ (Z.succ (Z.log2 (Z.pos pl)))); last by lias.
   rewrite_by (Z.succ (Z.log2 (Z.pos pl)) - 1 = Z.log2 (Z.pos pl)).
   apply Z.log2_spec. by lias.
 Qed.
@@ -1326,9 +1323,9 @@ Proof.
   apply/Z.ltb_spec0.
   move: prec_gt_0. case Eprec: prec => [|precn|] // _.
   move: prec_gt_2. rewrite {} Eprec => precn2.
-  rewrite (Digits.Zdigits_unique _ _ (Z.pos precn - 1)); first by lias.
+  rewrite (Digits.Zdigits_unique _ _ (Z.pos precn - 1)); last by lias.
   rewrite Pos2Z.id. rewrite_by (1 * 2 ^ Z.pos (precn - 2) = 2 ^ Z.pos (precn - 2)).
-  rewrite Z.abs_eq; last by apply Z.pow_nonneg; lias.
+  rewrite Z.abs_eq; first by apply Z.pow_nonneg; lias.
   rewrite_by (radix_val radix2 = 2).
   rewrite_by (Z.pos precn - 1 - 1 = Z.pos (precn - 2)).
   split; first by lias.
@@ -1367,6 +1364,10 @@ Proof.
     rewrite /pl' /Binary.nan_pl /pl_arithmetic => {pl'} /=.
     rewrite Digits.Zpos_digits2_pos.
     rewrite (Digits.Zdigits_unique _ _ (Z.succ (Z.log2 (Z.pos (Pos.lor pl canonical_pl))))).
+    + rewrite_by (Z.succ (Z.log2 (Z.pos (Pos.lor pl canonical_pl))) - 1
+                  = Z.log2 (Z.pos (Pos.lor pl canonical_pl))).
+      apply Z.log2_spec.
+      by lias.
     + rewrite_by (Z.pos (Pos.lor pl canonical_pl) = Z.lor (Z.pos pl) (Z.pos canonical_pl)).
       rewrite Z.log2_lor => //. rewrite shift_pos_correct Z.pow_pos_fold.
       rewrite /canonical_pl Eprec.
@@ -1377,19 +1378,15 @@ Proof.
         move: E. rewrite /Binary.nan_pl. move/Z.ltb_spec0.
         rewrite Digits.Zpos_digits2_pos.
         rewrite (Digits.Zdigits_unique _ _ (Z.succ (Z.log2 (Z.pos pl)))).
-        - by lias.
         - rewrite_by (Z.succ (Z.log2 (Z.pos pl)) - 1
                       = Z.log2 (Z.pos pl)).
           apply Z.log2_spec. by lias.
+        - by lias.
       }
       rewrite_by (Z.pos (precn - 2) + Z.log2 1 = Z.pos (precn - 2))%Z.
       apply/eqP.
       have: (Z.max (Z.log2 (Z.pos pl)) (Z.pos (precn - 2)) = Z.pos precn - 2)%Z; last by lias.
       by rewrite Z.max_r; move: prec_gt_2; lias.
-    + rewrite_by (Z.succ (Z.log2 (Z.pos (Pos.lor pl canonical_pl))) - 1
-                  = Z.log2 (Z.pos (Pos.lor pl canonical_pl))).
-      apply Z.log2_spec.
-      by lias.
 Defined.
 
 Lemma make_arithmetic_arithmetic : forall pl, pl_arithmetic (sval (make_arithmetic pl)).

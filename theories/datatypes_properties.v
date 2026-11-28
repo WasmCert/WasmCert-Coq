@@ -4,9 +4,6 @@ From Wasm Require Export datatypes.
 From mathcomp Require Import ssreflect ssrfun ssrnat ssrbool eqtype seq.
 From HB Require Import structures.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -28,8 +25,8 @@ Definition eqbyteP : Equality.axiom byte_eqb :=
 HB.instance Definition byte_eqMixin := hasDecEq.Build Byte.byte eqbyteP.
 
 Definition name_eq_dec : forall tf1 tf2 : name,
-  {tf1 = tf2} + {tf1 <> tf2}.
-Proof. decidable_equality. Defined.
+  {tf1 = tf2} + {tf1 <> tf2} :=
+  List.list_eq_dec Byte.byte_eq_dec.
 Definition name_eqb v1 v2 := is_left (name_eq_dec v1 v2).
 Definition eqnameP  : Equality.axiom name_eqb :=
   eq_dec_Equality_axiom name_eq_dec.
@@ -451,7 +448,7 @@ Defined.
 
 Definition lholed_eqb {k} (v1 v2: lholed k) : bool := lholed_eq_dec v1 v2.
 
-Definition eqlholedP {k} :=
+Definition eqlholedP {k} : Equality.axiom (@lholed_eqb k) :=
   eq_dec_Equality_axiom (@lholed_eq_dec k).
 
 HB.instance Definition lholed_eqMixin {k} := hasDecEq.Build (lholed k) (@eqlholedP k).

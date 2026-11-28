@@ -1,4 +1,4 @@
-(coq.extraction
+(rocq.extraction
   (prelude extraction)
   (extracted_modules extract)
   (theories Wasm Stdlib compcert Flocq mathcomp ExtLib elpi elpi_elpi HB parseque)

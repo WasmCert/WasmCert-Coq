@@ -4,9 +4,6 @@ From mathcomp Require Import ssreflect ssrbool eqtype seq ssrnat.
 From Stdlib Require Import BinNums ZArith NArith Lia.
 From Wasm Require Import numerics bytes memory common.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -226,7 +223,7 @@ Proof.
   rewrite N2Nat.inj_add Nat2N.id nth_cat.
   replace (_ < _) with false; last by lias.
   replace (_ + _ - _) with (N.to_nat i); last by lias.
-  rewrite nth_mkseq; last by lias.
+  rewrite nth_mkseq; first by lias.
   done.
 Qed.
 

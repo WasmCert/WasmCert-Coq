@@ -2,9 +2,6 @@ From mathcomp Require Import ssreflect ssrbool eqtype seq ssrnat.
 From Wasm Require Import datatypes.
 From Stdlib Require Import String.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -21,4 +18,3 @@ Parameter app_vshiftop_str : vshiftop -> string -> string -> string.
 End SIMD_ops.
 
 Module Export simd_ops_export := SIMD_ops.
-

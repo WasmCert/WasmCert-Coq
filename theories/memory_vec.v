@@ -10,9 +10,6 @@ From mathcomp Require Import ssreflect ssrbool eqtype seq ssrnat.
 From Stdlib Require Import ZArith Lia.
 From Wasm Require Export numerics bytes wasm_parray common.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -67,7 +64,7 @@ Section vector.
       + rewrite length_set.
         by apply v_capacity_eq.
       + move => i Hlb Hub.
-        rewrite get_set_other => //; first by apply v_uninitialised.
+        rewrite get_set_other => //; last by apply v_uninitialised.
         unfold vector_length in Hn.
         by lias.
     - exact None.
@@ -81,7 +78,7 @@ Section vector.
       + rewrite length_set_gen.
         by apply v_capacity_eq.
       + move => i Hlb Hub.
-        rewrite arr_set_gen_ge => //; first by apply v_uninitialised.
+        rewrite arr_set_gen_ge => //; last by apply v_uninitialised.
         unfold vector_length in Hn.
         by lias.
     - exact None.

@@ -5,9 +5,6 @@ From mathcomp Require Import ssreflect ssrbool eqtype seq ssrnat.
 From Stdlib Require Import ZArith Lia.
 From Wasm Require Export memory.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -36,8 +33,8 @@ Class Array := {
     arr_copy : forall A, wasm_parrayof A -> wasm_parrayof A;
   }.
 
-Notation " t .[ i ] " := (arr_get t i) (at level 5).
-Notation " t .[ i <- a ] " := (arr_set t i a) (at level 5).
+Notation " t .[ i ] " := (arr_get t i) (at level 1, left associativity).
+Notation " t .[ i <- a ] " := (arr_set t i a) (at level 1, left associativity).
 
 (* Can't seem to assemble the type in OCaml since the type signature is not available *)
 
