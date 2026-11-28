@@ -7,7 +7,7 @@ This test contains an integer multiplication.
 ```
 
 ```sh
-$ wasm_coq_interpreter mul.wasm -r main
+$ wasm_rocq_interpreter mul.wasm -r main
 i32.const 21
 
 ```

@@ -3,9 +3,6 @@
 From Wasm Require Export operations subtyping properties.
 From mathcomp Require Import ssreflect ssrfun ssrnat ssrbool eqtype seq.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -78,7 +75,7 @@ Lemma values_subtyping_cat': forall tx1 tx2 ty1 ty2,
 Proof.
   intros.
   unfold values_subtyping in *.
-  rewrite all2_cat => //; first by lias.
+  rewrite all2_cat => //; last by lias.
   by apply all2_size in H.
 Qed.
 
@@ -158,7 +155,7 @@ Proof.
   (* Slightly difficult -- draw it out on paper *)
   exists (ts2 ++ (take (size ts1) tsubx23)), (ts2' ++ (take (size ts1') tsuby23)), (drop (size ts1) tsubx23), (drop (size ts1') tsuby23); repeat rewrite -catA cat_take_drop.
   repeat split => //; try by eapply values_subtyping_trans; eauto.
-  rewrite values_subtyping_cat => //; last by apply values_subtyping_size.
+  rewrite values_subtyping_cat => //; first by apply values_subtyping_size.
   rewrite Hsub2 => /=.
   by (do 2 (eapply values_subtyping_trans; eauto)).
 Qed.
@@ -286,7 +283,7 @@ Proof.
   destruct H as [ts0 [ts' [sub1 [sub2 [-> [-> [Hsub1 [Hsub2 Hsub3]]]]]]]].
   destruct sub1 => //.
   rewrite cats0.
-  rewrite values_subtyping_cat; first by lias.
+  rewrite values_subtyping_cat; last by lias.
   by apply all2_size in Hsub1.
 Qed.
 
@@ -610,7 +607,7 @@ Proof.
   exists (take (size extr) extr3), extr0, (drop (size extr) extr3 ++ extr5), extr2.
   repeat split; resolve_subtyping => //.
   - by rewrite catA cat_take_drop.
-  - rewrite values_subtyping_cat; first by resolve_subtyping.
+  - rewrite values_subtyping_cat; last by resolve_subtyping.
     apply values_subtyping_size in Hsubs3.
     rewrite Hsubs3.
     repeat rewrite size_takel; by lias.
@@ -633,7 +630,7 @@ Proof.
   exists extr3, (take (size extr4) extr0), extr5, (drop (size extr4) extr0 ++ extr2).
   repeat split; resolve_subtyping => //.
   - by rewrite catA cat_take_drop.
-  - rewrite values_subtyping_cat; first by resolve_subtyping.
+  - rewrite values_subtyping_cat; last by resolve_subtyping.
     apply values_subtyping_size in Hsubs3.
     rewrite - Hsubs3.
     repeat rewrite size_takel; by lias.
@@ -710,7 +707,7 @@ Proof.
   exists (take (size ts1) (rev ts3)); split; first by rewrite cat_take_drop.
   simplify_subtyping.
   rewrite rev_cat.
-  rewrite take_size_cat; last by rewrite size_rev; apply values_subtyping_size in Hconjl2.
+  rewrite take_size_cat; first by rewrite size_rev; apply values_subtyping_size in Hconjl2.
   by apply all2_rev.
 Qed.
 
@@ -856,7 +853,7 @@ Proof.
   apply instr_subtyping_consumed_rev_prefix in Hsub as [ts_prefix [Heqrev Hsub]].
   rewrite Heqrev in Hvt.
   unfold values_typing in Hvt.
-  rewrite all2_cat in Hvt; remove_bools_options; first by eapply values_typing_trans; eauto.
+  rewrite all2_cat in Hvt; remove_bools_options; last by eapply values_typing_trans; eauto.
   apply values_subtyping_size in Hsub.
   by rewrite size_rev in Hsub; lias.
 Qed.

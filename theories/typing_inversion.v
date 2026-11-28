@@ -4,9 +4,6 @@ From mathcomp Require Import ssreflect ssrfun ssrnat ssrbool eqtype seq.
 From Stdlib Require Import Program.Equality NArith ZArith.
 From Wasm Require Export common properties subtyping_properties.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -734,7 +731,7 @@ Proof.
     exists extr0, (take (size extr1) extr5), nil, ((drop (size extr1) extr5) ++ extr7); repeat split; resolve_subtyping => //.
     + by rewrite cats0.
     + by rewrite catA cat_take_drop.
-    + rewrite -cat1s values_subtyping_cat; first by erewrite values_subtyping_trans; eauto.
+    + rewrite -cat1s values_subtyping_cat; last by erewrite values_subtyping_trans; eauto.
       apply values_subtyping_size in H0, Hconjr2.
       by lias.
 Qed.

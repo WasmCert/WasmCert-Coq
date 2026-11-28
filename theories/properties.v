@@ -4,9 +4,6 @@ From Wasm Require Export datatypes_properties operations typing opsem common.
 From mathcomp Require Import ssreflect ssrfun ssrnat ssrbool eqtype seq.
 From Stdlib Require Import Bool Program NArith ZArith Wf_nat.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -555,7 +552,7 @@ Lemma concat_cancel_last_n: forall (l1 l2 l3 l4: seq value_type),
     (l1 == l3) && (l2 == l4).
 Proof.
   move => l1 l2 l3 l4 HCat HSize.
-  rewrite -eqseq_cat; first by apply/eqP.
+  rewrite -eqseq_cat; last by apply/eqP.
   assert (size (l1 ++ l2) = size (l3 ++ l4)); first by rewrite HCat.
   repeat rewrite size_cat in H.
   rewrite HSize in H. by lias.
@@ -787,7 +784,7 @@ Proof.
     apply List.Forall2_length in Hall2g.
     apply List.nth_error_None in Hnth.
     specialize (List.nth_error_None l2 i) as [_ Hnone1].
-    rewrite Hnone1; last by lias.
+    rewrite Hnone1; first by lias.
     symmetry. rewrite -> List.nth_error_None. by lias.
   }
 Qed.
@@ -939,7 +936,7 @@ Proof.
   move => Hall.
   assert (size l1 = size l2 + size l3) as Hsize; first by apply all2_size in Hall; rewrite size_cat in Hall.
   rewrite <- (cat_take_drop (size l2) l1) in Hall.
-  by rewrite all2_cat in Hall; last by rewrite size_takel; lias.
+  by rewrite all2_cat in Hall; first by rewrite size_takel; lias.
 Qed.
 
 Lemma all2_split2 {T1 T2: Type} (l1 l2: list T1) (l3: list T2) (f: T1 -> T2 -> bool):
@@ -949,7 +946,7 @@ Proof.
   move => Hall.
   assert (size l3 = size l1 + size l2) as Hsize; first by apply all2_size in Hall; rewrite size_cat in Hall.
   rewrite <- (cat_take_drop (size l1) l3) in Hall.
-  by rewrite all2_cat in Hall; last by rewrite size_takel; lias.
+  by rewrite all2_cat in Hall; first by rewrite size_takel; lias.
 Qed.
 
 Lemma all2_rev {T1 T2: Type} (f: T1 -> T2 -> bool) l1 l2:
@@ -1011,7 +1008,7 @@ Proof.
   - move => [->] => /=.
     rewrite rev_cons -cats1.
     replace (S (length l) - 1) with (length l); last by lias.
-    rewrite List.nth_error_app2; last by rewrite rev_length.
+    rewrite List.nth_error_app2; first by rewrite rev_length.
     by rewrite rev_length Nat.sub_diag.
   - move => Hnth.
     rewrite subSS.
@@ -1301,7 +1298,7 @@ Proof.
   move => s vs1 vs2 ts1 ts2.
   unfold values_typing.
   intros.
-  rewrite all2_cat; first by lias.
+  rewrite all2_cat; last by lias.
   by apply all2_size in H.
 Qed.
 
@@ -1380,7 +1377,7 @@ Lemma concat_cancel_first_n: forall (T : eqType) (l1 l2 l3 l4: seq T),
     (l1 == l3) && (l2 == l4).
 Proof.
   move => T l1 l2 l3 l4 HCat HSize.
-  rewrite -eqseq_cat; first by apply/eqP.
+  rewrite -eqseq_cat; last by apply/eqP.
   assert (size (l1 ++ l2) = size (l3 ++ l4)); first by rewrite HCat.
   repeat rewrite size_cat in H.
   rewrite HSize in H. by lias.
@@ -1530,9 +1527,9 @@ Proof.
   - replace (n.+1) with (n+1)%coq_nat; last by lias.
     rewrite List.nth_error_app2; rewrite length_is_size size_takel; try by lias.
     by rewrite Nat.sub_diag.
-  - rewrite List.nth_error_app2; last by rewrite length_is_size; lias.
+  - rewrite List.nth_error_app2; first by rewrite length_is_size; lias.
     rewrite - cat_nseq.
-    rewrite List.nth_error_app2; last by repeat rewrite length_is_size; rewrite size_nseq.
+    rewrite List.nth_error_app2; first by repeat rewrite length_is_size; rewrite size_nseq.
     repeat rewrite length_is_size; rewrite size_nseq.
     by replace (_ - _) with 0; last by lias.
 Qed.
@@ -1808,9 +1805,9 @@ Lemma cat_lookup {T: Type}: forall (l1 l2: list T) n x,
 Proof.
   move => l1 l2 n x Hnth.
   destruct (n < length l1) eqn:Hlt.
-  - rewrite List.nth_error_app1 in Hnth; last by lias.
+  - rewrite List.nth_error_app1 in Hnth; first by lias.
     by left.
-  - rewrite List.nth_error_app2 in Hnth; last by lias.
+  - rewrite List.nth_error_app2 in Hnth; first by lias.
     by right.
 Qed.
 
@@ -1820,7 +1817,7 @@ Lemma cat_lookup2 {T: Type}: forall (l1 l2: list T) n x,
     List.nth_error l2 (n - length l1) = Some x.
 Proof.
   move => l1 l2 n x Hnth Hlength.
-  by rewrite List.nth_error_app2 in Hnth; last by lias.
+  by rewrite List.nth_error_app2 in Hnth; first by lias.
 Qed.
 
 Lemma combine_lookup {T1 T2: Type}: forall (l1: list T1) (l2: list T2) n x y,
@@ -1996,7 +1993,7 @@ Proof.
     rewrite nth_error_set_eq in Hnth2.
     by injection Hnth2 as <-.
   - move/eqP in Heqn.
-    rewrite nth_error_set_neq in Hnth2; eauto; last by apply nth_error_Some_length in Hnth; lias.
+    rewrite nth_error_set_neq in Hnth2; eauto; first by apply nth_error_Some_length in Hnth; lias.
     rewrite Hnth' in Hnth2; injection Hnth2 as <-.
     by apply Hrefl.
 Qed.
@@ -2021,8 +2018,8 @@ Proof.
     specialize (all2_nth_impl H2 Hnth1) as [z [Hnth3 Hf]].
     assert (f z y) as Htrans2; last eauto.
     apply nth_error_Some_length in Hnth1.
-    rewrite - nth_error_take_longer in Hnth2; last by lias.
-    rewrite - nth_error_take_longer in Hnth3; last by lias.
+    rewrite - nth_error_take_longer in Hnth2; first by lias.
+    rewrite - nth_error_take_longer in Hnth3; first by lias.
     eapply all2_projection; [by apply H0 | eauto | ].
     rewrite - nth_error_take_longer => //.
     by lias.

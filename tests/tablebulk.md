@@ -33,8 +33,7 @@ This test contains some compositions of table and element-related operations.
 ```
 
 ```sh
-$ wasm_coq_interpreter tablebulk.wasm -r main
+$ wasm_rocq_interpreter tablebulk.wasm -r main
 i32.const 1
 
 ```
-

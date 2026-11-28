@@ -22,7 +22,6 @@ This test is a regression test for the `table.init x y` instruction, whose argum
 ```
 
 ```sh
-$ wasm_coq_interpreter table_init.wasm -r main
+$ wasm_rocq_interpreter table_init.wasm -r main
 
 ```
-

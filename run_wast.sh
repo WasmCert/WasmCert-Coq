@@ -18,7 +18,7 @@ if (( ${#files[@]} == 0 )); then
   exit 1
 fi
 
-exe="${EXE:-_build/default/src/wasm_coq_interpreter.exe}"
+exe="${EXE:-_build/default/src/wasm_rocq_interpreter.exe}"
 if [[ ! -x "$exe" ]]; then
   dune build
 fi

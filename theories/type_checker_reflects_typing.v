@@ -4,9 +4,6 @@ From mathcomp Require Import ssreflect ssrfun ssrnat ssrbool eqtype seq.
 From Stdlib Require Import Program Wf_nat ZArith.
 From Wasm Require Import type_checker typing_inversion.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -79,7 +76,7 @@ Proof.
   induction l1; destruct l2 => //=; move => Hlen.
   do 2 rewrite rev_cons.
   do 2 rewrite - cats1.
-  rewrite combine_app; last by do 2 rewrite rev_length; injection Hlen.
+  rewrite combine_app; first by do 2 rewrite rev_length; injection Hlen.
   rewrite cats1 rev_rcons.
   f_equal; apply IHl1; by injection Hlen.
 Qed.
@@ -182,7 +179,7 @@ Proof.
     apply IHiss in Hcommon.
     rewrite <- Hcommon.
     f_equal.
-    rewrite combine_rev; last by repeat rewrite rev_length; move/eqP in Hif.
+    rewrite combine_rev; first by repeat rewrite rev_length; move/eqP in Hif.
     repeat rewrite revK.
     by rewrite map_rev.
 Qed.
@@ -518,16 +515,16 @@ Proof.
   rewrite size_drop.
   destruct (n <= size cts1) eqn:Hsize; first by rewrite subnK.
   repeat rewrite drop_oversize => //.
-  { rewrite size_take_min.
-    replace (size cts1 - n) with 0; last by lias.
-    rewrite add0n.
-    by apply geq_minl.
-  }
   {
     rewrite size_take_min.
     assert (size cts1 <= n); first by lias.
     specialize (geq_minl (size cts1) (size cts2)) as ?.
     by lias.
+  }
+  { rewrite size_take_min.
+    replace (size cts1 - n) with 0; last by lias.
+    rewrite add0n.
+    by apply geq_minl.
   }
 Qed.
 
@@ -1134,7 +1131,7 @@ Proof.
     exists (take (size ts) ts_cons ++ ts2); split => //.
     apply instr_subtyping_rev_spec.
     exists ts2, ts2, (take (size ts) ts_cons), ts1; repeat split; resolve_subtyping.
-    rewrite take_oversize; last by lias.
+    rewrite take_oversize; first by lias.
     by resolve_subtyping.
   }
 Qed.
@@ -1162,7 +1159,7 @@ Proof.
     destruct unr.
     { unfold c_types_agree in *; simplify_tc_goal.
       rewrite size_take_min minnC take_min take_size in Hagree'.
-      rewrite (@take_oversize _ (size ts) ts_cons) in Hagree'; last by lias.
+      rewrite (@take_oversize _ (size ts) ts_cons) in Hagree'; first by lias.
       exists (ts_cons ++ drop (size ts_cons) ts), (rev (drop (size ts_cons) ts)), (rev tx) => /=; split; last by rewrite rev_cat; reflexivity.
       replace (size ts) with (size (ts_cons ++ drop (size ts_cons) ts)).
       { rewrite take_size.
@@ -1361,7 +1358,7 @@ Proof.
     + destruct i.
       rewrite upd_label_context_reverse in Hupdate.
       simpl in Hupdate.
-      rewrite mapK in Hupdate; last by apply revK.
+      rewrite mapK in Hupdate; first by apply revK.
       apply expand_t_context_reverse in Hoption; simpl in Hoption.
       rewrite context_reverseK in Hoption.
       fold_remember_check.
@@ -1382,7 +1379,7 @@ Proof.
     + destruct i.
       rewrite upd_label_context_reverse in Hupdate.
       simpl in Hupdate.
-      rewrite mapK in Hupdate; last by apply revK.
+      rewrite mapK in Hupdate; first by apply revK.
       apply expand_t_context_reverse in Hoption; simpl in Hoption.
       rewrite context_reverseK in Hoption.
       fold_remember_check.
@@ -1402,7 +1399,7 @@ Proof.
     + destruct i.
       rewrite upd_label_context_reverse in Hupdate.
       simpl in Hupdate.
-      rewrite mapK in Hupdate; last by apply revK.
+      rewrite mapK in Hupdate; first by apply revK.
       apply expand_t_context_reverse in Hoption; simpl in Hoption.
       rewrite context_reverseK in Hoption.
       fold_remember_check.
@@ -1445,7 +1442,7 @@ Proof.
       by apply Hsub.
     (* Br_table *)
     + apply common_lab_rev in Hoption.
-      rewrite mapK in Hoption; last by apply revK.
+      rewrite mapK in Hoption; first by apply revK.
       eapply type_update_top_agree_subtyping in Hupdate; eauto.
       destruct Hupdate as [tn [ts1 [ts2 [Hagree' Hsub]]]].
       rewrite rev_cons -cats1 in Hsub.
@@ -1601,10 +1598,10 @@ Proof.
         unfold ct_subtyping, c_types_agree in *; destruct ct' as [cts' [|]]; simplify_tc_goal => //.
         - eapply values_subtyping_trans; eauto.
           apply values_subtyping_take.
-          rewrite values_subtyping_cat; last by apply values_subtyping_size in IHHbet; apply values_subtyping_size in Hconjr0; lias.
+          rewrite values_subtyping_cat; first by apply values_subtyping_size in IHHbet; apply values_subtyping_size in Hconjr0; lias.
           by resolve_subtyping.
         - eapply values_subtyping_trans; eauto.
-          rewrite values_subtyping_cat; last by apply values_subtyping_size in IHHbet; apply values_subtyping_size in Hconjr0; lias.
+          rewrite values_subtyping_cat; first by apply values_subtyping_size in IHHbet; apply values_subtyping_size in Hconjr0; lias.
           by resolve_subtyping.
       }
 Qed.

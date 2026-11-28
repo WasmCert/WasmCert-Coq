@@ -4,9 +4,6 @@ From Wasm Require Export typing_inversion tactic.
 From mathcomp Require Import ssreflect ssrfun ssrnat ssrbool eqtype seq.
 From Stdlib Require Import Program.Equality ZArith.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -1822,7 +1819,7 @@ Proof.
     apply r_return_call_indirect_invert in HReduce.
     destruct HReduce as [cl [i [Hveq [Hnthfunc [Hnthinsttype Hstab]]]]].
     replace (size extr1 + (size extr + 1) - 1) with (size extr1 + size extr); last by lias.
-    rewrite catA take_size_cat; last by rewrite size_cat.
+    rewrite catA take_size_cat; first by rewrite size_cat.
     unfold stab_elem in Hstab.
     remove_bools_options.
     specialize (inst_typing_type_lookup y HIT1) as Hnthtypes.

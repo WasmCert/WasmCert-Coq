@@ -5,9 +5,6 @@ From Stdlib Require Import ZArith Program.Equality.
 From mathcomp Require Import ssreflect ssrfun ssrnat ssrbool eqtype seq.
 From Wasm Require Export operations host.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -173,7 +170,7 @@ Proof.
     destruct (lk <= length vs) eqn:Hvslen.
     + apply <<hs, (s, ((fc, drop (S (N.to_nat j)) lcs) :: ccs'), (take lk vs ++ lvs, lces ++ les), None), d>> => //.
       apply reduce_focus => //=.
-      rewrite - (cat_take_drop ((N.to_nat j).+1) lcs) drop_size_cat; last by rewrite size_takel; apply nth_error_Some_length in Htar; lias => //.
+      rewrite - (cat_take_drop ((N.to_nat j).+1) lcs) drop_size_cat; first by rewrite size_takel; apply nth_error_Some_length in Htar; lias => //.
       rewrite foldl_cat.
       apply list_label_ctx_eval.(ctx_reduce) => //=.
       rewrite /fmask0.
@@ -181,7 +178,7 @@ Proof.
       rewrite foldl_rcons.
       apply nth_nth_error with (x0 := empty_label_ctx) in Htar.
       rewrite Htar => /=.
-      rewrite - (cat_take_drop lk vs) take_size_cat; last by rewrite size_takel => //.
+      rewrite - (cat_take_drop lk vs) take_size_cat; first by rewrite size_takel => //.
       rewrite /vs_to_es rev_cat -v_to_e_cat rev_cat -v_to_e_cat -cat1s -catA.
       resolve_reduce_ctx lvs les; last rewrite catA; eauto => //=.
       simpl.
@@ -191,7 +188,7 @@ Proof.
       { apply lh_ctx_fill_aux with (acc := (LH_base (rev (drop lk vs)) es)) (lcs := take (N.to_nat j) lcs) => /=.
         rewrite ctx_to_lh_aux_len => /=.
         repeat rewrite - catA => /=.
-        rewrite add0n length_is_size size_takel; last by rewrite length_is_size in Hlablen; lias.
+        rewrite add0n length_is_size size_takel; first by rewrite length_is_size in Hlablen; lias.
         by rewrite Nnat.N2Nat.id. 
       }
       

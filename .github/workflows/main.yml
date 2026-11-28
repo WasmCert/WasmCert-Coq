@@ -22,9 +22,9 @@ jobs:
     strategy:
       matrix:
         opam_file:
-          - 'coq-wasm.opam'
+          - 'rocq-wasm.opam'
         coq_version:
-          - '9.0'
+          - '9.2'
       fail-fast: true
 
     steps:
@@ -47,14 +47,14 @@ jobs:
               opam list
             endGroup
             startGroup "Build interpreter into workspace"
-              dune build src/wasm_coq_interpreter.exe
+              dune build src/wasm_rocq_interpreter.exe
             endGroup
 
       - name: Upload interpreter binary
         uses: actions/upload-artifact@v4
         with:
-          name: wasm_coq_interpreter
-          path: _build/default/src/wasm_coq_interpreter.exe
+          name: wasm_rocq_interpreter
+          path: _build/default/src/wasm_rocq_interpreter.exe
           if-no-files-found: error
 
   # Runs the .md mdx tests against the already-built interpreter. mdx only
@@ -78,13 +78,13 @@ jobs:
       - name: Download interpreter binary
         uses: actions/download-artifact@v4
         with:
-          name: wasm_coq_interpreter
+          name: wasm_rocq_interpreter
           path: bin/
 
       - name: Install interpreter on PATH
         run: |
-          chmod +x bin/wasm_coq_interpreter.exe
-          sudo install -m 0755 bin/wasm_coq_interpreter.exe /usr/local/bin/wasm_coq_interpreter
+          chmod +x bin/wasm_rocq_interpreter.exe
+          sudo install -m 0755 bin/wasm_rocq_interpreter.exe /usr/local/bin/wasm_rocq_interpreter
 
       - name: Run mdx tests
         shell: bash
@@ -112,11 +112,11 @@ jobs:
       - name: Download interpreter binary
         uses: actions/download-artifact@v4
         with:
-          name: wasm_coq_interpreter
+          name: wasm_rocq_interpreter
           path: _build/default/src/
 
       - name: Make binary executable
-        run: chmod +x _build/default/src/wasm_coq_interpreter.exe
+        run: chmod +x _build/default/src/wasm_rocq_interpreter.exe
 
       - name: Run conformance suite
         run: make run_wast

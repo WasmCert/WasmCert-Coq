@@ -16,10 +16,10 @@ br 0
 ```
 
 ```sh
-$ wasm_coq_interpreter loop.wasm -r main
+$ wasm_rocq_interpreter loop.wasm -r main
 
-$ wasm_coq_interpreter loop.wasm -r block_br
+$ wasm_rocq_interpreter loop.wasm -r block_br
 
-$ wasm_coq_interpreter loop.wasm -r br
+$ wasm_rocq_interpreter loop.wasm -r br
 
 ```

@@ -9,7 +9,7 @@ This test contains a function returning multiple values.
 ```
 
 ```sh
-$ wasm_coq_interpreter multivalue.wasm -r main
+$ wasm_rocq_interpreter multivalue.wasm -r main
 i32.const 42
 i64.const 10000
 

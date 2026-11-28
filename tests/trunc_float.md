@@ -15,10 +15,9 @@ This test contains a few trunc instructions on floats.
 ```
 
 ```sh
-$ wasm_coq_interpreter trunc_float.wasm -r main
+$ wasm_rocq_interpreter trunc_float.wasm -r main
 i32.const 42
 i32.const -42
 i32.const -42
 
 ```
-

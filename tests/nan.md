@@ -6,7 +6,7 @@ i32.reinterpret_f32
 ```
 
 ```sh
-$ wasm_coq_interpreter nan.wasm -r main
+$ wasm_rocq_interpreter nan.wasm -r main
 i32.const 2143289344
 
 ```

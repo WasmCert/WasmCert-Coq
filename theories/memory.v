@@ -5,9 +5,6 @@ From Wasm Require Import bytes common.
 From HB Require Import structures.
 From mathcomp Require Import ssreflect ssrbool eqtype.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -169,7 +166,7 @@ Section Memory.
   Proof.
     move => m m' Heq Hlt.
     specialize (Heq (mem_length m)).
-    rewrite mem_lookup_oob in Heq; last by lias.
+    rewrite mem_lookup_oob in Heq; first by lias.
     rewrite eq_refl in Heq; symmetry in Heq; move/eqP in Heq.
     by specialize (mem_lookup_ib Hlt).
   Qed.

@@ -7,9 +7,6 @@ From mathcomp Require Import ssreflect ssrbool eqtype seq ssrnat.
 From Wasm Require Import instantiation_spec instantiation_properties type_preservation.
 From Stdlib Require Import ZArith.
 
-(* see common.v *)
-Set SsrOldRewriteGoalsOrder.
-
 Set Implicit Arguments.
 Unset Strict Implicit.
 Unset Printing Implicit Defensive.
@@ -58,9 +55,8 @@ Proof.
   - apply bet_ref_func with (t := t) => //=.
     + apply nth_error_Some_length in H.
       apply List.nth_error_In with (n := (N.to_nat x)).
-      rewrite iota_N_lookup.
+      rewrite iota_N_lookup; first by lias.
       by rewrite add0n Nnat.N2Nat.id.
-    + by lias.
 Qed.
 
 (** Soundness of the module instantiation operation
@@ -150,11 +146,11 @@ Proof.
         move => n ft Hnth.
         rewrite nth_error_map'.
         eapply Forall2_nth_impl' in Hmfunctype as [x [Hnthm Hmap]]; eauto.
-        rewrite iota_N_lookup => /=; last by apply nth_error_Some_length in Hnthm; lias.
+        rewrite iota_N_lookup => /=; first by apply nth_error_Some_length in Hnthm; lias.
         unfold ext_func_typing.
         destruct s, s1, s2, s3, s4, s5, s6; simpl in *; subst.
         unfold lookup_N; rewrite Nnat.Nat2N.id.
-        rewrite List.nth_error_app2; last by lias.
+        rewrite List.nth_error_app2; first by lias.
         rewrite nth_error_map' => /=.
         replace (_ + n - _)%coq_nat with n; last by lias.
         rewrite Hnthm => /=; do 2 f_equal.
@@ -197,11 +193,11 @@ Proof.
         move => n ft Hnth.
         rewrite nth_error_map' List.length_map.
         eapply Forall2_nth_impl' in Hmtabletype as [x [Hnthm Hmap]]; eauto.
-        rewrite iota_N_lookup => /=; last by apply nth_error_Some_length in Hnthm; lias.
+        rewrite iota_N_lookup => /=; first by apply nth_error_Some_length in Hnthm; lias.
         unfold ext_table_typing.
         destruct s, s1, s2, s3, s4, s5, s6; simpl in *; subst.
         unfold lookup_N; rewrite Nnat.Nat2N.id.
-        rewrite List.nth_error_app2; last by lias.
+        rewrite List.nth_error_app2; first by lias.
         do 2 rewrite nth_error_map' => /=.
         replace (_ + n - _)%coq_nat with n; last by lias.
         rewrite Hnthm => /=; do 2 f_equal.
@@ -244,11 +240,11 @@ Proof.
         move => n ft Hnth.
         rewrite nth_error_map' List.length_map.
         eapply Forall2_nth_impl' in Hmmemtype as [x [Hnthm Hmap]]; eauto.
-        rewrite iota_N_lookup => /=; last by apply nth_error_Some_length in Hnthm; lias.
+        rewrite iota_N_lookup => /=; first by apply nth_error_Some_length in Hnthm; lias.
         unfold ext_mem_typing.
         destruct s, s1, s2, s3, s4, s5, s6; simpl in *; subst.
         unfold lookup_N; rewrite Nnat.Nat2N.id.
-        rewrite List.nth_error_app2; last by lias.
+        rewrite List.nth_error_app2; first by lias.
         do 2 rewrite nth_error_map' => /=.
         replace (_ + n - _)%coq_nat with n; last by lias.
         rewrite Hnthm => /=; do 2 f_equal.
@@ -291,11 +287,11 @@ Proof.
         move => n ft Hnth.
         rewrite nth_error_map'.
         eapply Forall2_nth_impl' in Hmglobaltype as [x [Hnthm Hmap]]; eauto.
-        rewrite iota_N_lookup => /=; last by apply nth_error_Some_length in Hnthm; lias.
+        rewrite iota_N_lookup => /=; first by apply nth_error_Some_length in Hnthm; lias.
         unfold ext_global_typing.
         destruct s, s1, s2, s3, s4, s5, s6; simpl in *; subst.
         unfold lookup_N; rewrite Nnat.Nat2N.id.
-        rewrite List.nth_error_app2; last by lias.
+        rewrite List.nth_error_app2; first by lias.
         rewrite nth_error_map' => /=.
         replace (_ + n - _)%coq_nat with n; last by lias.
         unfold instantiate_globals in Hinstglob.
@@ -323,10 +319,10 @@ Proof.
         move => n ft Hnth.
         rewrite nth_error_map'.
         eapply Forall2_nth_impl' in Hmelemtype as [x [Hnthm Hmap]]; eauto.
-        rewrite iota_N_lookup => /=; last by apply nth_error_Some_length in Hnthm; lias.
+        rewrite iota_N_lookup => /=; first by apply nth_error_Some_length in Hnthm; lias.
         replace (s_elems s6) with (s_elems s4 ++ map (fun '(elem, refs) => Build_eleminst (modelem_type elem) refs) (List.combine mod_elems r_inits)); last by destruct s, s1, s2, s3, s4, s5, s6; simpl in *; subst.
         unfold lookup_N; rewrite Nnat.Nat2N.id.
-        rewrite List.nth_error_app2; last by lias.
+        rewrite List.nth_error_app2; first by lias.
         rewrite nth_error_map' => /=.
         replace (_ + n - _)%coq_nat with n; last by lias.
         unfold instantiate_elems in Hinstelem.
@@ -366,7 +362,7 @@ Proof.
           unfold external_typing, ext_typing, ext_global_typing in Htext.
           simpl in Htext; remove_bools_options.
           unfold lookup_N in *; simplify_multieq.
-          rewrite List.nth_error_app1 in Hoption; last by apply nth_error_Some_length in Hoption2.
+          rewrite List.nth_error_app1 in Hoption; first by apply nth_error_Some_length in Hoption2.
           simplify_multieq.
           destruct HST as [_ [_ [_ [Hglobtype _]]]].
           eapply Forall_lookup in Hglobtype as [gt Hginsttype]; eauto.
@@ -395,10 +391,10 @@ Proof.
         move => n ft Hnth.
         rewrite nth_error_map'.
         eapply Forall2_nth_impl' in Hmdatatype as [x [Hnthm Hmap]]; eauto.
-        rewrite iota_N_lookup => /=; last by apply nth_error_Some_length in Hnthm; lias.
+        rewrite iota_N_lookup => /=; first by apply nth_error_Some_length in Hnthm; lias.
         replace (s_datas s6) with (s_datas s5 ++ map (fun md => Build_datainst (moddata_init md)) mod_datas); last (destruct s, s1, s2, s3, s4, s5, s6; simpl in *; subst).
         unfold lookup_N; rewrite Nnat.Nat2N.id.
-        rewrite List.nth_error_app2; last by lias.
+        rewrite List.nth_error_app2; first by lias.
         rewrite nth_error_map' => /=.
         replace (_ + n - _)%coq_nat with n; last by lias.
         unfold module_data_typing in Hmap; destruct x; simpl in *.
@@ -480,7 +476,7 @@ Proof.
         remove_bools_options; simpl in *; subst.
         rewrite H.
         rewrite List.repeat_length Nnat.N2Nat.id eq_refl.
-        rewrite all_repeat; first by eexists.
+        rewrite all_repeat; last by eexists.
         unfold value_typing => /=.
         by rewrite value_subtyping_eq.
       }
@@ -570,7 +566,7 @@ Proof.
           unfold external_typing, ext_typing, ext_global_typing in Htext.
           simpl in Htext; remove_bools_options.
           unfold lookup_N in *; simplify_multieq.
-          rewrite List.nth_error_app1 in Hoption; last by apply nth_error_Some_length in Hoption2.
+          rewrite List.nth_error_app1 in Hoption; first by apply nth_error_Some_length in Hoption2.
           simplify_multieq; simpl in *.
           eapply Forall_lookup in Hsglobaltype as [gt Hginsttype]; eauto.
           unfold globalinst_typing in Hginsttype.
@@ -633,7 +629,7 @@ Proof.
           unfold external_typing, ext_typing, ext_global_typing in Htext.
           simpl in Htext; remove_bools_options.
           unfold lookup_N in *; simplify_multieq.
-          rewrite List.nth_error_app1 in Hoption; last by apply nth_error_Some_length in Hoption2.
+          rewrite List.nth_error_app1 in Hoption; first by apply nth_error_Some_length in Hoption2.
           simplify_multieq; simpl in *.
           eapply Forall_lookup in Hsglobaltype as [gt' Hginsttype]; eauto.
           unfold globalinst_typing in Hginsttype.
