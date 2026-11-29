@@ -13,7 +13,7 @@
   (description "Wasm formalisation in Rocq, following the AFP formalisation of Conrad Watt")
   (depends
     (dune (>= 3.21.1))
-    (rocq-core (and (>= 9.2) (< 9.3~)))
+    (rocq-core (and (>= 9.2) (< 9.4~)))
     (rocq-stdlib (>= 9.1))
     (coq-compcert (>= 3.14))
     (coq-flocq (and (>= 4.1.0) (< 5~)))
