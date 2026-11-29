@@ -469,7 +469,7 @@ Lemma value_no_reduce (hs hs': host_state) s f v s' f' e':
   False.
 Proof.
   move => Hred.
-  dependent induction Hred; subst; (try by repeat destruct vcs => //; destruct v as [v | v | v]; destruct v => //).
+  dependent induction Hred generalizing v; subst; (try by repeat destruct vcs => //; destruct v as [v | v | v]; destruct v => //).
   (* simple *)
   { inversion H; subst; clear H; try by destruct v as [v | v | v]; destruct v => //.
     by destruct lh as [vs ? | ? vs]; simpl in H1; destruct v as [v | v | v]; destruct v; do 2 destruct vs => //.
@@ -489,7 +489,8 @@ Proof.
       by apply reduce_not_nil in Hred.
     }
     destruct es => //=; first by apply reduce_not_nil in Hred.
-    by destruct es, l => //=.
+    destruct es, l => //=.
+    by apply IHHred in H.
   }
 Qed.
 

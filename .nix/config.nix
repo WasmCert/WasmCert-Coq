@@ -13,6 +13,28 @@
     rocqPackages.rocq-core.override.version = "9.2";
     rocqPackages.coq.override.version = "9.2";
   };
+  bundles."9.3" = {
+    rocqPackages.rocq-core.override.version = "9.3";
+    rocqPackages.coq.override.version = "9.3";
+    # CompCert does not officially support 9.3 yet. Keep this workaround
+    # scoped to this bundle, and check all proofs with the selected Rocq.
+    rocqPackages.compcert.override.version = {
+      version = "unstable-2026-11-24";
+      location = {
+        rev = "71262a2fb1b7e6c586cdb8cb084467d48ebced1d";
+        sha256 = "19asp0gbrsly3wxw536a6yhds4zps6fsnrxar9pjvqnz60wjhlr7";
+      };
+    };
+    rocqPackages.compcert.overrideAttrs = old: {
+      # Master's bundled MenhirLib already supports Rocq 9.3.
+      configurePhase =
+        builtins.replaceStrings [ "-use-external-MenhirLib" ] [ "" ] old.configurePhase
+        + " -ignore-coq-version";
+      propagatedBuildInputs = builtins.filter
+        (pkg: (pkg.pname or "") != "MenhirLib")
+        old.propagatedBuildInputs;
+    };
+  };
 
   ## Cachix caches to use in CI
   ## Below we list some standard ones
